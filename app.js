@@ -22,7 +22,7 @@ const WORLDS = {
 const maxOf = (w) => WORLDS[w].levels.length * 3;
 const BANK = [
   ['🔴🔵🔴🔵🔴 … Vilken färg kommer sen?', '🔵 Blå', '🔴 Röd', '🟡 Gul', 'Mönstret är röd–blå om och om igen. Efter röd kommer blå.'],
-  ['🔵🔵🔴🔵🔵🔴🔵 … Vilken kommer sen?', '🔵 Blå', '🔴 Röd', '🟢 Grön', 'Mönstret är blå–blå–röd. Efter en blå efter röd kommer en blå till.'],
+  ['🔵🔵🔴🔵🔵🔴🔵 … Vilken kommer sen?', '🔵 Blå', '🔴 Röd', '🟢 Grön', 'Mönstret är blå–blå–röd. Efter röd kommer två blå – och hittills har bara en kommit.'],
   ['🟡🟢🟡🟢 … Vilken färg har pärla nummer 9?', '🟡 Gul', '🟢 Grön', '🔴 Röd', 'Udda nummer är gula: 1, 3, 5, 7, 9.'],
   ['🔴🔵🔴🔴🔵🔴🔴🔴🔵 … Hur många röda kommer sen?', '4', '3', '1', 'Det växer: 1 röd, 2 röda, 3 röda – sen 4.'],
   ['Masken har 3 + 4. Vilken pärla gör den till 10?', '3', '4', '6', '3 + 4 = 7, och 7 + 3 = 10.'],
@@ -112,9 +112,9 @@ function play(world) {
     pearls.splice(pearls.indexOf(p), 1);
     if (ok) { body.push(value(p)); got++; tone(520 + got * 60, 0.12, 0.12); if (Math.random() < 0.35) voice(Math.random() < 0.5 ? 'ratt' : 'ratt2');
       feedback(fb, true, lv.kind === 'sum' ? `${sum() - p.n} + ${p.n} = ${sum()}` : 'Rätt pärla!'); fb.className = 'feedback ok';
-    } else { errors++; G.sk('hint'); const lost = body.length > (lv.kind === 'pattern' ? lv.start : 0) ? body.pop() : null; tone(200, 0.12, 0.25, 'triangle');
+    } else { errors++; G.sk('hint'); const before = lv.kind === 'sum' ? sum() : 0; const lost = body.length > (lv.kind === 'pattern' ? lv.start : 0) ? body.pop() : null; tone(200, 0.12, 0.25, 'triangle');
       if (lv.kind === 'pattern') { voice('hoppsan'); fb.className = 'feedback no'; fb.innerHTML = `Hoppsan – nästa i mönstret var <span class="bead" style="background:${COLORS[want()]}"></span>${lost ? ' (masken tappade en pärla)' : ''}.`; }
-      else if (lv.kind === 'sum') { voice('formycket'); fb.className = 'feedback no'; fb.innerHTML = `${sum()} + ${p.n} blir mer än ${lv.target}. Det fattas <b>${lv.target - sum()}</b>.`; }
+      else if (lv.kind === 'sum') { voice('formycket'); fb.className = 'feedback no'; fb.innerHTML = `${before} + ${p.n} blir mer än ${lv.target}.${lost ? ` Masken tappade pärlan ${lost}.` : ''} Nu fattas det <b>${lv.target - sum()}</b>.`; }
       else { voice('fel-regel'); fb.className = 'feedback no'; fb.innerHTML = `${p.n} följer inte regeln.`; } }
     pearls.push(newPearl()); hudText();
     const done = lv.kind === 'sum' ? sum() === lv.target : got >= lv.goal;
